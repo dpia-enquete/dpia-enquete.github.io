@@ -12,7 +12,7 @@ export const SITE = {
   langue: 'fr-FR',
   locale: 'fr_FR',
   contact: 'dpia.lenquete@protonmail.com',
-  prepublication: true, // indexation suspendue jusqu’à la validation éditoriale et juridique
+  prepublication: false, // indexation suspendue si true
 } as const;
 
 /** Navigation principale. Les rubriques des versions 2 et 3 sont commentées. */
