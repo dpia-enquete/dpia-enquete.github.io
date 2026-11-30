@@ -1,0 +1,48 @@
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check public file names
+        shell: bash
+        run: |
+          if git ls-files | grep -Ei '(^|/)(atelier|brouillons|confidentiel)/|xerfi|\.(pdf|docx|xlsx|zip)$|relecture-interne\.md$'; then
+            echo 'Unexpected potentially sensitive file.'
+            exit 1
+          fi
+
+      - name: Build Astro
+        uses: withastro/action@v5
+        with:
+          node-version: 24
+
+      - name: Verify published files
+        run: node scripts/test-publication.mjs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
