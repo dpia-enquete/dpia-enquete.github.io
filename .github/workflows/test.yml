@@ -1,0 +1,46 @@
+name: Test Astro
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Security audit
+        run: npm audit
+        continue-on-error: true
+
+      - name: Build Astro
+        run: npm run build
+
+      - name: Verify published files
+        run: node scripts/test-publication.mjs
+
+      - name: Save preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-preview
+          path: dist/
+
+      - name: Test article template
+        run: node scripts/test-article.mjs
