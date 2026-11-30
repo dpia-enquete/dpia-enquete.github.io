@@ -1,0 +1,91 @@
+<section id="audience-choice" aria-labelledby="audience-title" hidden>
+  <div class="audience-text">
+    <strong id="audience-title">Mesure d’audience</strong>
+    <p>Avec votre accord, Umami mesure la fréquentation et l’utilisation des ressources documentaires, sans publicité ni cookies de suivi. Vous pouvez refuser ou modifier votre choix à tout moment. <a href="/mentions-legales/#audience">En savoir plus</a>.</p>
+  </div>
+  <div class="audience-actions">
+    <button type="button" id="audience-no">Refuser</button>
+    <button type="button" id="audience-yes">Accepter</button>
+  </div>
+</section>
+<style>
+  #audience-choice[hidden] { display: none; }
+  #audience-choice { position: fixed; z-index: 100; bottom: 1rem; left: 1rem; right: 1rem; max-width: 56rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding: 1rem; color: var(--encre, #111113); background: var(--papier, #f3f3f1); border: 1px solid currentColor; box-shadow: 0 3px 14px #0002; }
+  .audience-text { flex: 1 1 22rem; }
+  .audience-text p { font-size: .85rem; margin: .25rem 0 0; line-height: 1.45; }
+  .audience-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .audience-actions button { min-width: 7rem; font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55rem .8rem; cursor: pointer; }
+  .audience-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media print { #audience-choice { display: none !important; } }
+</style>
+<script is:inline>
+  (() => {
+    const host = 'dpia-enquete.github.io';
+    if (location.hostname !== host) return;
+    const key = 'dpia-audience-consent-v1';
+    const maxAge = 180 * 24 * 60 * 60 * 1000;
+    const panel = document.getElementById('audience-choice');
+    const yes = document.getElementById('audience-yes');
+    const no = document.getElementById('audience-no');
+    const settings = document.querySelectorAll('[data-audience-preferences]');
+    if (!panel || !yes || !no) return;
+    const blocked = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    function read() {
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || 'null');
+        if (v && (v.choice === 'yes' || v.choice === 'no') && Date.now() >= v.time && Date.now() - v.time < maxAge) return v.choice;
+      } catch {}
+      return null;
+    }
+    let choice = read();
+    let loaded = false;
+    function load() {
+      if (loaded || choice !== 'yes' || blocked()) return;
+      loaded = true;
+      window.dpiaAudienceBeforeSend = (type, payload) => {
+        if (choice !== 'yes' || blocked()) return false;
+        if (payload && payload.referrer) {
+          try { payload.referrer = new URL(payload.referrer).origin; } catch { delete payload.referrer; }
+        }
+        return payload;
+      };
+      const tracker = document.createElement('script');
+      tracker.src = 'https://cloud.umami.is/script.js';
+      tracker.defer = true;
+      tracker.referrerPolicy = 'origin';
+      tracker.dataset.websiteId = 'd1b912ba-05f1-4a6a-9180-66afabcc7bde';
+      tracker.dataset.domains = host;
+      tracker.dataset.excludeSearch = 'true';
+      tracker.dataset.excludeHash = 'true';
+      tracker.dataset.doNotTrack = 'true';
+      tracker.dataset.beforeSend = 'dpiaAudienceBeforeSend';
+      document.head.appendChild(tracker);
+    }
+    let opener = null;
+    function select(value) {
+      choice = value;
+      try { localStorage.setItem(key, JSON.stringify({choice:value,time:Date.now()})); } catch {}
+      panel.hidden = true;
+      if (opener) { opener.focus(); opener = null; }
+      if (value === 'yes') load();
+    }
+    yes.addEventListener('click', () => select('yes'));
+    no.addEventListener('click', () => select('no'));
+    for (const button of settings) {
+      button.hidden = false;
+      button.addEventListener('click', () => { opener = button; panel.hidden = false; no.focus(); });
+    }
+    window.addEventListener('storage', (event) => {
+      if (event.key !== key && event.key !== null) return;
+      choice = read();
+      if (choice === 'yes') load();
+    });
+    if (blocked()) {
+      // Respect the browser's privacy preference before any external request.
+      yes.disabled = true;
+      yes.title = 'Le réglage de confidentialité de votre navigateur bloque la mesure d’audience.';
+    }
+    if (choice === 'yes') load();
+    else if (!choice && !blocked()) panel.hidden = false;
+  })();
+</script>

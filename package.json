@@ -1,0 +1,21 @@
+{
+  "name": "dpia-enquete",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "hooks": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.6",
+    "@astrojs/rss": "^4.0.14",
+    "@astrojs/sitemap": "^3.6.0",
+    "@fontsource-variable/inter-tight": "^5.2.8",
+    "@fontsource-variable/source-serif-4": "^5.2.7",
+    "astro": "^5.15.5",
+    "csv-parse": "^6.1.0"
+  }
+}

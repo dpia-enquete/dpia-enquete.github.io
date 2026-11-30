@@ -1,0 +1,10 @@
+---
+interface Props { type?: 'methode' | 'preuve' | 'contradictoire' | 'limite' | 'repere'; titre: string; }
+const { type = 'repere', titre } = Astro.props;
+const labels = { methode:'Méthode', preuve:'Pièce documentaire', contradictoire:'Contradictoire', limite:'Limites et incertitudes', repere:'Repère' };
+---
+<aside class:list={['bloc-doc', `bloc-doc--${type}`]} aria-label={titre}>
+  <p class="bloc-doc__label">{labels[type]}</p>
+  <h3>{titre}</h3>
+  <div class="bloc-doc__contenu"><slot /></div>
+</aside>

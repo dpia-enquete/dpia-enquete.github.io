@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+interface Props { identifiants: string[]; }
+const { identifiants } = Astro.props;
+const registre = await getCollection('sources');
+const trouvees = identifiants.map(id=>registre.find(s=>s.id===id)).filter((s): s is NonNullable<typeof s> => Boolean(s));
+---
+{identifiants.length>0 && <section class="investigation-references" aria-labelledby="sources">
+  <h2 id="sources">Sources et documents</h2><p class="meta">Les identifiants renvoient aux pièces du registre central. La nature du document et ses conditions d’accès sont précisées lorsqu’elles sont connues.</p>
+  <ol class="sources">
+    {trouvees.map(s=><li id={s.id}><span class="ref">{s.id}</span><div><div class="source-title">{s.data.url ? <a href={s.data.url} data-umami-event="clic-source-documentaire" rel="noopener noreferrer">{s.data.titre} ↗</a>:s.data.titre}</div><div class="detail">{[s.data.auteur,s.data.editeur,s.data.date,s.data.type].filter(Boolean).join(' · ')}</div>{s.data.note && <p class="source-note">{s.data.note}</p>}<div class="source-links">{s.data.acces && <span>Accès : {s.data.acces}</span>}{s.data.consulte_le && <span>Consulté le {s.data.consulte_le}</span>}<a href={`/sources/#${s.id}`}>Registre ↗</a></div></div></li>)}
+  </ol><a class="meta" href="/donnees/sources.csv" data-umami-event="telechargement-sources-csv" download>Télécharger le registre CSV ↗</a>
+</section>}

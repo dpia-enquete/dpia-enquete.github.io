@@ -1,0 +1,26 @@
+# --- Build et dependances ---
+dist/
+.astro/
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+
+# --- GARDE-FOU DIFFUSION (contrainte Xerfi et documents de travail) ---
+# Tout fichier pousse une fois reste dans l'historique public, meme supprime
+# ensuite. Ces motifs sont bloques en amont. Les documents de travail vont
+# dans le depot PRIVE dpia-enquete-atelier, jamais ici.
+*xerfi*
+*Xerfi*
+*XERFI*
+/atelier/
+/brouillons/
+/confidentiel/
+*.zip
+*.docx
+*.xlsx
+*.pdf
+RELECTURE-INTERNE.md
+*-INTERNE.*
+*_interne.*

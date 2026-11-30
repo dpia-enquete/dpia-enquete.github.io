@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import Base from './Base.astro';
+import Sources from '../components/Sources.astro';
+import SerieNav from '../components/SerieNav.astro';
+import { SITE } from '../consts';
+import { auteur, serie, dateFr, dateIso } from '../lib/editorial';
+import { citationIds } from '../lib/remark-sources.mjs';
+import '../styles/article.css';
+
+interface Props { entree: CollectionEntry<'enquetes'>; headings?: {depth:number;slug:string;text:string}[]; }
+const { entree, headings = [] } = Astro.props;
+const { data } = entree;
+const sommaire = headings.filter(h => h.depth === 2);
+const a = auteur(data.auteur), s = serie(data.serie);
+const url = new URL(`/enquetes/${entree.id}/`, SITE.url).href;
+const ids = [...new Set(data.sources)];
+const registre = await getCollection('sources');
+const references = ids.map(id => registre.find(r=>r.id===id)).filter((r): r is NonNullable<typeof r> => Boolean(r));
+const absentes = ids.filter(id=>!references.some(r=>r.id===id));
+const nonDeclarees = [...new Set([...citationIds(entree.body ?? ''), ...data.constats.flatMap(c=>c.sources)])].filter(id=>!ids.includes(id));
+if(data.statut==='publie' && (absentes.length || nonDeclarees.length)) throw new Error(`${entree.id} : références absentes du registre : ${absentes.join(', ')} ; références non déclarées : ${nonDeclarees.join(', ')}`);
+const mots = (entree.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const minutes = mots ? Math.max(1,Math.ceil(mots/220)) : undefined;
+const schema = {
+  '@context': 'https://schema.org', '@type':'NewsArticle', headline:data.titre,
+  description:data.chapo, inLanguage:'fr-FR', datePublished:data.date.toISOString(),
+  dateModified:(data.maj ?? data.date).toISOString(),
+  author:{'@type':'Person',name:a.nom,url:`${SITE.url}/auteurs/${a.id}/`},
+  publisher:{'@type':'Organization',name:SITE.nom,url:SITE.url},
+  mainEntityOfPage:{'@type':'WebPage','@id':url}, isAccessibleForFree:true,
+  ...(data.rubrique ? {articleSection:data.rubrique}:{}),
+  ...(data.motsCles.length ? {keywords:data.motsCles.join(', ')}:{}),
+  ...(data.image ? {image:new URL(data.image.src,SITE.url).href}:{}),
+  ...(s ? {isPartOf:{'@type':'CreativeWorkSeries',name:s.titre,url:`${SITE.url}/series/${s.id}/`}}:{}),
+  ...(references.length ? {citation:references.map(r=>({'@type':'CreativeWork',identifier:r.id,name:r.data.titre,url:r.data.url ?? `${SITE.url}/sources/#${r.id}`, ...(r.data.editeur ? {publisher:{'@type':'Organization',name:r.data.editeur}}:{})}))}:{}),
+};
+const imagePartage = data.imagePartage ?? data.image?.src;
+const citeTexte = `${a.nom}, « ${data.titre} », ${SITE.nom}, ${dateFr(data.date)}, ${url}`;
+---
+<Base titre={data.titreSeo ?? data.titre} description={data.descriptionSeo ?? data.chapo} type="article" publieLe={data.date} modifieLe={data.maj} auteur={a.nom} schema={schema} imagePartage={imagePartage} imageAlt={data.image?.alt}>
+  <article class="enveloppe investigation">
+    <nav class="article-fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/enquetes/">Enquêtes</a>{s && <> <span aria-hidden="true">/</span> <a href={`/series/${s.id}/`}>{s.titre}</a></>}</nav>
+    <header class="investigation-header" id="debut-article">
+      <p class="investigation-kicker"><span>Enquête{data.rubrique ? ` / ${data.rubrique}` : ''}</span>{s && <a href={`/series/${s.id}/`}>Série {s.numero} · {s.titre}{data.episode ? ` · Épisode ${String(data.episode).padStart(2,'0')}`:''}</a>}</p>
+      <h1>{data.titre}</h1>
+      {data.statut==='brouillon' && <p class="etiquette">Version de travail — non publiée</p>}
+      <p class="investigation-chapo">{data.chapo}</p>
+      <div class="investigation-meta"><div><strong>Par <a href={`/auteurs/${a.id}/`}>{a.nom}</a></strong><div><time datetime={dateIso(data.date)}>{dateFr(data.date)}</time>{data.maj && <> · Mis à jour le <time datetime={dateIso(data.maj)}>{dateFr(data.maj)}</time></>}</div></div><div class="investigation-stats">{minutes && <span>{minutes} min de lecture</span>}{ids.length>0 && <a href="#references-documentaires">{ids.length} sources</a>}<a href="#citer-article">Citer</a></div></div>
+    </header>
+    {data.image && <figure class="investigation-image"><img src={data.image.src} alt={data.image.alt} fetchpriority="high" decoding="async"/><figcaption>{data.image.legende && <span>{data.image.legende} </span>}<span>Crédit : {data.image.credit}</span></figcaption></figure>}
+    <div class="investigation-grid">
+      <aside class="investigation-rail" aria-label="Repères de lecture">
+        {sommaire.length>0 && <details class="investigation-toc" open><summary>Dans cette enquête</summary><nav aria-label="Sommaire"><ol>{sommaire.map((h,i)=><li><a href={`#${h.slug}`}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{h.text}</a></li>)}</ol></nav></details>}
+        <div class="rail-doc"><p>Documentation</p>{ids.length>0 && <a href="#references-documentaires">{ids.length} références ↓</a>}<a href="/methodologie/">Notre méthode ↗</a><a href="#citer-article">Citer et partager ↓</a></div>
+      </aside>
+      <div class="investigation-main">
+        {data.constats.length>0 && <section class="investigation-constats" aria-labelledby="constats-title"><h2 id="constats-title">Les principaux constats</h2><ol>{data.constats.map((c,i)=><li><span class="constat-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div>{c.texte}{' '}{c.sources.map(id=><a class="appel" href={`#${id}`} aria-label={`Consulter la référence ${id}`}>[{id}]</a>)}</div></li>)}</ol></section>}
+        <div class="article__corps investigation-corps"><slot /></div>
+        <section class="investigation-trace" aria-label="Traçabilité éditoriale"><h2>À propos de cette enquête</h2>{data.etatDocumentaire && <p>État documentaire : <time datetime={dateIso(data.etatDocumentaire)}>{dateFr(data.etatDocumentaire)}</time>.</p>}<p>Les références ci-dessous permettent de retrouver les documents utilisés. La méthode de vérification, le contradictoire et les corrections sont décrits dans notre <a href="/methodologie/">politique éditoriale</a>.</p></section>
+        <div id="references-documentaires"><Sources identifiants={ids}/></div>
+        <section class="investigation-citer" id="citer-article"><h2>Citer et partager</h2><p>{citeTexte}</p><div class="investigation-actions"><a href={url}>Lien permanent</a><a href={`mailto:?subject=${encodeURIComponent(data.titre)}&body=${encodeURIComponent(url)}`}>Envoyer par e-mail</a><a href={`https://x.com/intent/tweet?text=${encodeURIComponent(data.titre)}&url=${encodeURIComponent(url)}`} rel="noopener noreferrer">Partager sur X</a><button type="button" class="print-article" hidden>Imprimer</button></div></section>
+        {s && <div class="investigation-series"><p class="surtitre">Série {s.numero} · {s.titre}</p><a href={`/series/${s.id}/`}>Tous les épisodes de la série →</a><SerieNav idSerie={s.id} courant={entree.id}/></div>}
+      </div>
+    </div>
+  </article>
+</Base>
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('.investigation-toc');
+  if(toc && matchMedia('(max-width: 52rem)').matches) toc.open=false;
+  const button = document.querySelector<HTMLButtonElement>('.print-article');
+  if(button) {button.hidden=false; button.addEventListener('click',()=>window.print());}
+</script>

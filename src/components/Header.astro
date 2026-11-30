@@ -1,0 +1,33 @@
+---
+import { SITE, NAV } from '../consts';
+const ici = Astro.url.pathname;
+---
+<header class="bandeau">
+  <div class="enveloppe bandeau__interieur">
+    <a class="marque" href="/">DPI-A <span>L’Enquête</span><span class="marque__signature">{SITE.signature}</span></a>
+    <nav aria-label="Navigation principale">
+      {NAV.map(({libelle,href}) => <a href={href} aria-current={ici.startsWith(href) ? 'page' : undefined}>{libelle}</a>)}
+      <button type="button" class="theme-toggle" id="theme-toggle" hidden>Thème</button>
+    </nav>
+  </div>
+</header>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  if (button) {
+    const root = document.documentElement;
+    function update() {
+      const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      button!.textContent = dark ? 'Mode clair' : 'Mode sombre';
+      button!.setAttribute('aria-label', dark ? 'Activer le mode clair' : 'Activer le mode sombre');
+      return dark;
+    }
+    button.hidden = false;
+    update();
+    button.addEventListener('click', () => {
+      root.dataset.theme = update() ? 'light' : 'dark';
+      try { localStorage.setItem('dpia-theme',root.dataset.theme); } catch {}
+      update();
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+  }
+</script>

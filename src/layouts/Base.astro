@@ -1,0 +1,40 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Audience from '../components/Audience.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  titre: string;
+  description?: string;
+  schema?: Record<string, unknown>;
+  type?: 'website' | 'article';
+  publieLe?: Date;
+  modifieLe?: Date;
+  auteur?: string;
+  imagePartage?: string;
+  imageAlt?: string;
+}
+
+const { description = SITE.description, ...reste } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <BaseHead description={description} {...reste} />
+    <script is:inline>
+      try { const t = localStorage.getItem('dpia-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer />
+    <Audience />
+  </body>
+</html>

@@ -1,0 +1,62 @@
+---
+/**
+ * Métadonnées communes : title, description, canonique, Open Graph,
+ * Twitter Cards, RSS, et données structurées Schema.org.
+ */
+import { SITE } from '../consts';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+
+interface Props {
+  titre: string;
+  description: string;
+  /** Objet JSON-LD injecté tel quel (Article, Dataset, Organization...). */
+  schema?: Record<string, unknown>;
+  type?: 'website' | 'article';
+  publieLe?: Date;
+  modifieLe?: Date;
+  auteur?: string;
+  imagePartage?: string;
+  imageAlt?: string;
+}
+
+const { titre, description, schema, type = 'website', publieLe, modifieLe, auteur, imagePartage, imageAlt } = Astro.props;
+
+const imageAbsolue = imagePartage ? new URL(imagePartage, Astro.site).href : undefined;
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+const titreComplet = titre === SITE.nom ? `${SITE.nom} — ${SITE.signature}` : `${titre} — ${SITE.nom}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<title>{titreComplet}</title>
+<meta name="description" content={description} />
+{SITE.prepublication && <meta name="robots" content="noindex, nofollow" />}
+<link rel="canonical" href={canonique} />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.nom} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={titre} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonique} />
+{publieLe && <meta property="article:published_time" content={publieLe.toISOString()} />}
+{modifieLe && <meta property="article:modified_time" content={modifieLe.toISOString()} />}
+{auteur && <meta property="article:author" content={auteur} />}
+
+{imageAbsolue && <meta property="og:image" content={imageAbsolue} />}
+{imageAbsolue && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content={imageAbsolue ? "summary_large_image" : "summary"} />
+{imageAbsolue && <meta name="twitter:image" content={imageAbsolue} />}
+{imageAbsolue && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+<meta name="twitter:title" content={titre} />
+<meta name="twitter:description" content={description} />
+
+<link rel="alternate" type="application/rss+xml" title={SITE.nom} href={new URL('rss.xml', Astro.site)} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+{schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}

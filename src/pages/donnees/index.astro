@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const registre = await getCollection('sources');
+---
+<Base titre="Données documentaires" description="Télécharger le registre des sources de DPI-A L’Enquête en CSV.">
+  <div class="enveloppe mesure">
+    <h1>Données documentaires</h1>
+    <p class="chapo">Les références du dossier sont accessibles dans un format structuré, lisible par les tableurs et les outils d’analyse.</p>
+    <h2>Registre des sources</h2>
+    <p>{registre.length} références bibliographiques. Encodage UTF-8, séparateur virgule.</p>
+    <p><a href="/donnees/sources.csv" data-umami-event="telechargement-sources-csv" download="sources.csv">Télécharger le fichier sources.csv</a> · <a href="/sources/">Consulter le registre en ligne</a></p>
+    <h2>Périmètre</h2>
+    <p>Identifiants, titres, auteurs, éditeurs, dates, catégories, liens, conditions d’accès et notes documentaires lorsque ces informations sont disponibles. Les champs non renseignés ne doivent pas être interprétés comme des absences de liens ou de financement.</p>
+    <p>Les documents tiers restent soumis à leurs propres conditions de diffusion. Le fichier ne reproduit pas les rapports ni les articles auxquels il renvoie.</p>
+  </div>
+</Base>

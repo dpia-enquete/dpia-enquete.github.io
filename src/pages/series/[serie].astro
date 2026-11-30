@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SERIES, episodes } from '../../lib/editorial';
+
+export const getStaticPaths = (async () => {
+  return Promise.all(
+    SERIES.map(async (serie) => ({
+      params: { serie: serie.id },
+      props: { serie, articles: await episodes(serie.id) },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { serie, articles } = Astro.props;
+---
+
+<Base titre={serie.titre} description={serie.chapo}>
+  <div class="enveloppe">
+    <p class="surtitre">Série {serie.numero}</p>
+    <h1>{serie.titre}</h1>
+    <p class="chapo mesure">{serie.chapo}</p>
+    {
+      articles.length > 0 ? (
+        <ul class="liste-articles">
+          {articles.map((entree) => <ArticleCard entree={entree} />)}
+        </ul>
+      ) : null
+    }
+  </div>
+</Base>

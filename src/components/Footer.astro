@@ -1,0 +1,44 @@
+---
+import { SITE } from '../consts';
+const annee = new Date().getFullYear();
+---
+
+<footer class="pied">
+  <div class="enveloppe">
+    <div class="pied__grille">
+      <div>
+        <h2>{SITE.nomSimple}</h2>
+        <p style="margin:0;color:var(--encre-doux)">{SITE.signature}</p>
+      </div>
+      <div>
+        <h2>Consulter</h2>
+        <ul>
+          <li><a href="/enquetes/">Toutes les enquêtes</a></li>
+          <li><a href="/sources/">Registre des sources</a></li>
+          <li><a href="/donnees/sources.csv" data-umami-event="telechargement-sources-csv" download>Sources (CSV)</a></li>
+          <li><a href="/rss.xml">Flux RSS</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Transparence</h2>
+        <ul>
+          <li><a href="/methodologie/">Méthodologie</a></li>
+          <li><a href="/methodologie/#corrections">Historique des corrections</a></li>
+          <li><a href="/mentions-legales/">Mentions légales</a></li>
+          <li><button type="button" data-audience-preferences hidden style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Préférences de confidentialité</button></li>
+          <li><a href={`mailto:${SITE.contact}`}>Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Citer</h2>
+        <p style="margin:0;color:var(--encre-doux)">
+          Titre de l'article, {SITE.nomSimple}, et URL permanente de la page.
+        </p>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:2rem">
+      © {annee} {SITE.nomSimple}. Publication documentaire. Les conditions de
+      réutilisation figurent dans les <a href="/mentions-legales/">mentions légales</a>. Interface adaptée de <a href="https://github.com/ondelva/astro-theme-halftone" rel="noopener">Halftone</a> par ondelva (MIT).
+    </p>
+  </div>
+</footer>

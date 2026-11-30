@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+---
+<Base titre="Mentions légales" description="Publication, hébergement, droit de réponse et données personnelles.">
+  <div class="enveloppe mesure">
+    <h1>Mentions légales</h1>
+    <h2>Édition</h2>
+    <p>DPI-A L’Enquête est une publication documentaire éditée à titre non professionnel par une personne physique. Les articles paraissent sous la signature éditoriale « DPI-A L’Enquête ». La <a href="/methodologie/">méthodologie</a> décrit la politique de vérification et de correction.</p>
+    <h2>Hébergement</h2>
+    <p>GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <a href="https://pages.github.com/">GitHub Pages</a> · <a href="https://support.github.com/">Assistance GitHub</a>.</p>
+    <h2>Contact et droit de réponse</h2>
+    <p>Contact éditorial : <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.</p>
+    <p>Les demandes de correction peuvent être adressées à la publication. Le droit de réponse s’exerce dans les conditions prévues par l’<a href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614">article 1-1 de la LCEN</a>. Dans le régime de l’édition non professionnelle anonyme prévu par cet article, la demande de droit de réponse est adressée à l’hébergeur, qui la transmet au directeur de la publication, dans les délais légaux.</p>
+    <h2>Données personnelles</h2>
+    <p>Le site ne comporte pas de traceur publicitaire. Le choix du thème clair ou sombre est conservé localement dans le navigateur. GitHub Pages journalise les adresses IP des visiteurs à des fins de sécurité. Consultez la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a> pour les traitements de l’hébergeur, notamment les transferts internationaux et les modalités d’exercice des droits.</p>
+    <h3 id="audience">Mesure d’audience</h3>
+    <p>Avec votre consentement, le site utilise Umami Cloud (Umami Software, Inc.) pour mesurer la fréquentation, les pages consultées, les sites d’origine et les interactions avec les références et les téléchargements documentaires. Le script ne dépose pas de cookies de suivi. Le choix d’accepter ou de refuser est conservé dans le navigateur pendant six mois au maximum. Aucun compte de lecteur, identifiant nominatif, enregistrement de session ou suivi publicitaire n’est utilisé. Les paramètres et fragments d’URL sont exclus de la mesure ; le référent est limité à son origine lorsque disponible.</p>
+    <p>Le service traite notamment des informations techniques de connexion et de navigation pour produire des statistiques. Des traitements peuvent intervenir hors de l’Espace économique européen dans le cadre des garanties prévues par les conditions du prestataire. Voir la <a href="https://umami.is/privacy">politique de confidentialité d’Umami</a> et son <a href="https://umami.is/dpa">accord de traitement des données</a>. La durée de conservation des statistiques de l’offre Hobby est de six mois, sous réserve des sauvegardes et obligations du prestataire.</p>
+    <p>Vous pouvez retirer votre consentement à tout moment via le bouton « Préférences de confidentialité » dans le pied de page. Le refus ne limite pas l’accès au site. Pour exercer vos droits relatifs à la mesure d’audience, écrivez à <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.</p>
+    <p>Les messages adressés au contact éditorial sont traités pour répondre aux demandes, vérifier les informations, examiner les corrections et les droits de réponse, et assurer le suivi des échanges. Ils sont conservés pendant la durée nécessaire à ces finalités et, le cas échéant, aux obligations légales ou à la défense de droits. Pour exercer vos droits concernant ces échanges, écrivez à <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>. Vous pouvez également saisir la <a href="https://www.cnil.fr/">CNIL</a>.</p>
+    <h2>Réutilisation</h2>
+    <p>La citation des articles est possible dans les conditions prévues par le droit applicable, en indiquant le titre, la publication et l’URL permanente. Les documents, images et textes de tiers demeurent soumis à leurs droits et licences propres. Le <a href="/donnees/">registre des références</a> est accessible au format <a href="/donnees/sources.csv" data-umami-event="telechargement-sources-csv" download>CSV</a>. Sa mise à disposition ne vaut pas autorisation de reproduire les documents auxquels il renvoie.</p>
+    <p>Interface adaptée de Halftone (ondelva), sous licence MIT.</p>
+  </div>
+</Base>

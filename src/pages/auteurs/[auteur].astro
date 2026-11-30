@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE } from '../../consts';
+import { AUTEURS, enquetesPubliees } from '../../lib/editorial';
+
+/* Page d'auteur stable : l'URL repose sur l'identifiant, pas sur le nom.
+   Passer du pseudonyme à la signature nominative ne change aucune URL. */
+export const getStaticPaths = (async () => {
+  const articles = await enquetesPubliees();
+  return AUTEURS.map((a) => ({
+    params: { auteur: a.id },
+    props: { a, articles: articles.filter((e) => e.data.auteur === a.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { a, articles } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: a.nom,
+  description: a.bio,
+  url: `${SITE.url}/auteurs/${a.id}/`,
+};
+---
+
+<Base titre={a.nom} description={a.bio} schema={schema}>
+  <div class="enveloppe">
+    <p class="surtitre">{a.fonction}</p>
+    <h1>{a.nom}</h1>
+    <p class="chapo mesure">{a.bio}</p>
+    {
+      a.signature === 'pseudonyme' && (
+        <div class="encadre encadre--methode mesure">
+          <h2>Signature</h2>
+          <p style="margin-bottom:0">
+            Les articles utilisent une signature éditoriale stable. Les informations
+            relatives à la publication figurent dans les
+            <a href="/mentions-legales/">mentions légales</a>.
+          </p>
+        </div>
+      )
+    }
+    {
+      articles.length > 0 && (
+        <section style="margin-top:2.5rem">
+          <h2>Articles</h2>
+          <ul class="liste-articles">
+            {articles.map((entree) => <ArticleCard entree={entree} />)}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,33 @@
+---
+import { episodes, serie } from '../lib/editorial';
+
+interface Props { idSerie: string; courant: string; }
+const { idSerie, courant } = Astro.props;
+
+const s = serie(idSerie);
+const liste = await episodes(idSerie);
+const i = liste.findIndex((e) => e.id === courant);
+const precedent = i > 0 ? liste[i - 1] : undefined;
+const suivant = i >= 0 && i < liste.length - 1 ? liste[i + 1] : undefined;
+---
+
+{
+  s && (precedent || suivant) && (
+    <nav class="serie-nav" aria-label={`Navigation dans la série ${s.titre}`}>
+      {precedent ? (
+        <a href={`/enquetes/${precedent.id}/`}>
+          <span class="sens">← Épisode précédent</span>
+          <span class="titre">{precedent.data.titre}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {suivant && (
+        <a href={`/enquetes/${suivant.id}/`} style="text-align:right">
+          <span class="sens">Épisode suivant →</span>
+          <span class="titre">{suivant.data.titre}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

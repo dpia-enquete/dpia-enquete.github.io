@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE } from '../consts';
+import { enquetesPubliees, SERIES } from '../lib/editorial';
+const articles = await enquetesPubliees();
+const serieUne = SERIES[0];
+const lead = articles.find(a => a.id === 'reseaux-plaidoyer-fertilite') ?? articles[0];
+const others = articles.filter(a => a.id !== lead?.id).sort((a,b) => (a.data.episode ?? 999) - (b.data.episode ?? 999));
+const lines = others.slice(0,3);
+const recents = others.slice(3,10);
+const schema = {'@context':'https://schema.org','@type':'WebSite',name:SITE.nom,alternateName:SITE.nomSimple,url:SITE.url,description:SITE.description,inLanguage:'fr-FR',publisher:{'@type':'Organization',name:SITE.nom,url:SITE.url}};
+---
+<Base titre={SITE.nom} schema={schema} imagePartage={lead?.data.imagePartage} imageAlt={lead?.data.image?.alt}>
+  <section class="plate" aria-label="À la une">
+    <div class="plate-art" aria-hidden="true"></div>
+    <div class="enveloppe plate-inner">
+      <div class="plate-lead">
+        <span class="kicker">{lead ? 'À la une' : 'Enquête documentaire · Série 01'}</span>
+        {lead?.data.image && <a class="une-image" href={`/enquetes/${lead.id}/`} tabindex="-1" aria-hidden="true"><img src={lead.data.image.src} alt="" width="1600" height="900" fetchpriority="high" decoding="async" /></a>}
+        <h1>{lead ? <a href={`/enquetes/${lead.id}/`} style="text-decoration:none">{lead.data.titre}</a> : 'Anatomie d’un marché'}</h1>
+        <p class="chapo">{lead ? lead.data.chapo : 'Le diagnostic préimplantatoire des aneuploïdies (DPI-A) devant la décision publique. Une enquête sur les données scientifiques, les enjeux économiques et le processus législatif en France.'}</p>
+        <a class="cover-link" href={lead ? `/enquetes/${lead.id}/` : `/series/${serieUne.id}/`}>{lead ? 'Lire l’enquête' : 'Découvrir le dossier'} →</a>
+      </div>
+      <ol class="cover-lines">
+        {lines.length ? lines.map((item,i) => <li><span class="folio">Épisode · {String(item.data.episode ?? i+2).padStart(2,'0')}</span><h2><a href={`/enquetes/${item.id}/`}>{item.data.titre}</a></h2><p>{item.data.chapo}</p></li>) : <>
+          <li><span class="folio">01 / Science</span><h2>Évaluer les preuves</h2><p>Études, résultats cliniques et recommandations.</p></li>
+          <li><span class="folio">02 / Industrie</span><h2>Documenter le marché</h2><p>Acteurs, intérêts économiques et données publiques.</p></li>
+          <li><span class="folio">03 / Décision publique</span><h2>Retracer le débat</h2><p>Textes, auditions et trajectoire parlementaire.</p></li>
+        </>}
+      </ol>
+    </div>
+  </section>
+  {serieUne && <section class="enveloppe desk"><div class="desk-head"><h2>Dossier 01 — {serieUne.titre}</h2><a class="meta" href={`/series/${serieUne.id}/`}>Toute la série →</a></div><p class="chapo mesure">{serieUne.chapo}</p>{articles.length > 0 && <p class="meta">{articles.length} publication{articles.length>1?'s':''}</p>}</section>}
+  {recents.length > 0 && <section class="enveloppe desk"><div class="desk-head"><h2>Dernières publications</h2><a class="meta" href="/enquetes/">Toutes les enquêtes →</a></div><ul class="liste-articles desk-grid">{recents.map(entree => <ArticleCard entree={entree}/>)}</ul></section>}
+  <section class="enveloppe desk">
+    <div class="desk-head"><h2>Explorer les documents</h2><span class="meta">Vérifier · Comprendre · Citer</span></div>
+    <div class="home-resources">
+      <div class="resource"><span class="folio">01 / DOCUMENTATION</span><h3><a href="/sources/">Registre des sources →</a></h3><p>Références identifiées et liens vers les documents originaux.</p><p><a href="/donnees/sources.csv" download>Télécharger les sources (CSV)</a></p></div>
+      <div class="resource"><span class="folio">02 / ENQUÊTES</span><h3><a href="/enquetes/">Les séries →</a></h3><p>Des articles organisés en dossiers, avec des adresses permanentes.</p></div>
+      <div class="resource"><span class="folio">03 / TRANSPARENCE</span><h3><a href="/methodologie/">Notre méthode →</a></h3><p>Traçabilité des affirmations, qualification des relations, contradictoire et corrections.</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+.une-image { display:block; max-width:32rem; margin-top:1rem; }
+.une-image img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.plate h1 { font-size:clamp(2rem,4.2vw,4rem); line-height:1; }
+</style>

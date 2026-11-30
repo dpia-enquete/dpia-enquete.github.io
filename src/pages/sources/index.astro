@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../consts';
+
+const registre = (await getCollection('sources')).sort((a, b) => a.id.localeCompare(b.id));
+const articles = await getCollection('enquetes');
+
+/* Pour chaque source : les articles qui s'y appuient. Le lien est calculé,
+   jamais saisi deux fois. */
+const usages = new Map<string, { id: string; titre: string }[]>();
+for (const art of articles) {
+  if (import.meta.env.PROD && art.data.statut !== 'publie') continue;
+  for (const sid of art.data.sources) {
+    const liste = usages.get(sid) ?? [];
+    liste.push({ id: art.id, titre: art.data.titre });
+    usages.set(sid, liste);
+  }
+}
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'Registre des sources — DPI-A L\'Enquête',
+  description:
+    'Références documentaires utilisées par les enquêtes : rapports, études, textes législatifs, auditions et données publiques, avec identifiant permanent.',
+  url: `${SITE.url}/sources/`,
+  inLanguage: 'fr-FR',
+  creator: { '@type': 'Organization', name: SITE.nom, url: SITE.url },
+  distribution: [
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'text/csv',
+      contentUrl: `${SITE.url}/donnees/sources.csv`,
+    },
+  ],
+};
+---
+
+<Base
+  titre="Registre des sources"
+  description="Toutes les références documentaires de l'enquête, avec identifiant permanent, date et lien vers le document original."
+  schema={schema}
+>
+  <div class="enveloppe">
+    <h1>Registre des sources</h1>
+    <p class="chapo mesure">
+      Le registre rassemble les références du dossier, avec un identifiant stable et un lien vers le document original lorsqu’il est disponible. La présence d’une référence ne constitue pas une validation de toutes les affirmations qu’elle contient.
+    </p>
+    <p class="meta">
+      <a href="/donnees/sources.csv" data-umami-event="telechargement-sources-csv" download>Télécharger le registre au format CSV</a>
+      · {registre.length} référence{registre.length > 1 ? 's' : ''}
+    </p>
+
+    <ol class="sources" style="margin-top:2rem">
+      {
+        registre.map((s) => (
+          <li id={s.id}>
+            <span class="ref">{s.id}</span>
+            <div>
+              <div>
+                {s.data.url ? <a href={s.data.url} data-umami-event="clic-source-documentaire" rel="noopener">{s.data.titre}</a> : s.data.titre}
+              </div>
+              <div class="detail">
+                {[s.data.auteur, s.data.editeur, s.data.date, s.data.type].filter(Boolean).join(' · ')}
+                {s.data.acces && s.data.acces !== 'public' && <> · accès {s.data.acces}</>}
+              </div>
+              {
+                usages.get(s.id) && (
+                  <div class="detail" style="margin-top:0.3rem">
+                    Citée dans :{' '}
+                    {usages.get(s.id)!.map((a, i) => (
+                      <>
+                        {i > 0 && ', '}
+                        <a href={`/enquetes/${a.id}/`}>{a.titre}</a>
+                      </>
+                    ))}
+                  </div>
+                )
+              }
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>

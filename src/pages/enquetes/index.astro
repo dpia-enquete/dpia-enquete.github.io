@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { enquetesPubliees, SERIES, episodes } from '../../lib/editorial';
+
+const toutes = await enquetesPubliees();
+const parSerie = await Promise.all(
+  SERIES.map(async (s) => ({ serie: s, articles: await episodes(s.id) })),
+);
+const horsSerie = toutes.filter((e) => !e.data.serie);
+---
+
+<Base
+  titre="Enquêtes"
+  description="Tous les articles de DPI-A L'Enquête, organisés en séries documentaires."
+>
+  <div class="enveloppe">
+    <h1>Enquêtes</h1>
+    <p class="chapo mesure">
+      Les articles sont organisés en séries. Chaque épisode dispose d'une URL
+      permanente et d'un bloc de sources vérifiables.
+    </p>
+
+    {
+      parSerie.map(({ serie, articles }) => (
+        <section style="margin-top:3rem">
+          <p class="surtitre">Série {serie.numero}</p>
+          <h2 style="margin-top:0">
+            <a href={`/series/${serie.id}/`} style="text-decoration:none">{serie.titre}</a>
+          </h2>
+          <p class="chapo mesure">{serie.chapo}</p>
+          {articles.length > 0 ? (
+            <ul class="liste-articles">
+              {articles.map((entree) => <ArticleCard entree={entree} />)}
+            </ul>
+          ) : null}
+        </section>
+      ))
+    }
+
+    {
+      horsSerie.length > 0 && (
+        <section style="margin-top:3rem">
+          <h2>Hors série</h2>
+          <ul class="liste-articles">
+            {horsSerie.map((entree) => <ArticleCard entree={entree} />)}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>

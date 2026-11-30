@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+---
+<Base titre="Méthodologie" description="Sources, vérification, contradictoire et corrections des enquêtes documentaires.">
+  <div class="enveloppe mesure">
+    <h1>Méthodologie</h1>
+    <p class="chapo">DPI-A L’Enquête documente les enjeux scientifiques, économiques, industriels et politiques du diagnostic préimplantatoire des aneuploïdies en France.</p>
+    <h2>Les documents</h2>
+    <p>Les enquêtes s’appuient sur des publications scientifiques, des documents parlementaires, des déclarations financières, des documents institutionnels et des sources journalistiques. Les références sont identifiées dans les articles et regroupées dans le <a href="/sources/">registre des sources</a>, également <a href="/donnees/sources.csv" download>téléchargeable en CSV</a>. Les sources primaires sont privilégiées et les sources secondaires identifiées.</p>
+    <h2>L’analyse</h2>
+    <p>Les chiffres sont rapportés à leur période, à leur périmètre et à leur population de référence. Les liens entre acteurs sont décrits selon leur nature : financement déclaré, partenariat, affiliation, relation professionnelle ou participation à un événement. Les faits documentés, les interprétations et les questions ouvertes sont distingués. Les contributions et liens d’intérêts pertinents pour comprendre une enquête sont signalés.</p>
+    <h2>Les réponses</h2>
+    <p>Le contradictoire vise à vérifier les faits et à recueillir les observations des personnes et organisations concernées. Les réponses recueillies directement sont distinguées de celles rapportées par d’autres publications. Les démarches réalisées et leur résultat sont précisés lorsqu’ils sont pertinents pour l’enquête.</p>
+    <h2 id="corrections">Les corrections</h2>
+    <p>Les enquêtes peuvent être enrichies à mesure que de nouveaux documents ou éléments de réponse deviennent disponibles. Les corrections substantielles sont signalées et datées dans l’article concerné.</p>
+    <p>Pour transmettre un document, signaler une erreur ou exercer un droit de réponse, consultez les <a href="/mentions-legales/">mentions légales</a>. {SITE.contact && <a href={`mailto:${SITE.contact}`}>Contact éditorial.</a>}</p>
+  </div>
+</Base>
